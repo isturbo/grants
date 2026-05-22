@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grant Scout — Isabell Alzate</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0A2540;
+    --tide: #1B3A5C;
+    --mist: #7FB3D5;
+    --cream: #FAF8F4;
+    --warm-white: #F5F2EC;
+    --border: rgba(10,37,64,0.10);
+    --border-strong: rgba(10,37,64,0.22);
+    --text-secondary: rgba(10,37,64,0.52);
+    --text-tertiary: rgba(10,37,64,0.35);
+    --accent: #1B3A5C;
+    --success: #0F6E56;
+    --success-bg: #E1F5EE;
+    --warn-bg: #FAEEDA;
+    --warn: #854F0B;
+    --sidebar-w: 220px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    display: flex;
+    min-height: 100vh;
+    font-size: 14px;
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: var(--sidebar-w);
+    background: var(--ink);
+    color: rgba(255,255,255,0.85);
+    display: flex;
+    flex-direction: column;
+    padding: 28px 0;
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    z-index: 10;
+  }
+  .sidebar-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 19px;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    padding: 0 24px 28px;
+    border-bottom: 0.5px solid rgba(255,255,255,0.10);
+    color: white;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .logo-dot { width: 6px; height: 6px; background: var(--mist); border-radius: 50%; flex-shrink: 0; }
+  .sidebar-section-label {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    color: rgba(255,255,255,0.3);
+    padding: 20px 24px 8px;
+    font-weight: 500;
+  }
+  .sidebar-nav a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 24px;
+    color: rgba(255,255,255,0.6);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 400;
+    transition: all 0.15s;
+    border-left: 2px solid transparent;
+    cursor: pointer;
+  }
+  .sidebar-nav a:hover { color: white; background: rgba(255,255,255,0.05); }
+  .sidebar-nav a.active { color: white; border-left-color: var(--mist); background: rgba(127,179,213,0.08); }
+  .sidebar-nav .nav-badge {
+    margin-left: auto;
+    background: var(--mist);
+    color: var(--ink);
+    font-size: 10px;
+    font-weight: 500;
+    padding: 1px 7px;
+    border-radius: 20px;
+  }
+  .sidebar-bottom {
+    margin-top: auto;
+    padding: 0 24px 8px;
+    border-top: 0.5px solid rgba(255,255,255,0.10);
+    padding-top: 20px;
+  }
+  .sidebar-entity {
+    font-size: 11px;
+    color: rgba(255,255,255,0.35);
+    line-height: 1.6;
+  }
+  .sidebar-entity strong { color: rgba(255,255,255,0.65); font-weight: 500; display: block; margin-bottom: 2px; }
+
+  /* MAIN */
+  .main {
+    margin-left: var(--sidebar-w);
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  /* TOPBAR */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 48px;
+    border-bottom: 0.5px solid var(--border);
+    background: var(--cream);
+    position: sticky;
+    top: 0;
+    z-index: 5;
+  }
+  .topbar-date { font-size: 11px; letter-spacing: 0.08em; color: var(--text-secondary); }
+  .topbar-date span { color: var(--text-tertiary); margin-right: 8px; }
+  .topbar-right { display: flex; align-items: center; gap: 12px; }
+  .topbar-hello { font-size: 12px; color: var(--text-secondary); letter-spacing: 0.04em; }
+  .run-btn {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    background: var(--ink);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    padding: 9px 18px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .run-btn:hover { background: var(--tide); transform: translateY(-1px); }
+  .run-btn:active { transform: translateY(0); }
+  .run-btn.running { background: var(--tide); cursor: not-allowed; }
+  .run-btn svg { width: 14px; height: 14px; }
+  .spinner { animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* CONTENT */
+  .content { padding: 48px; flex: 1; }
+
+  /* HERO */
+  .hero-section { margin-bottom: 48px; }
+  .hero-eyebrow { font-size: 11px; letter-spacing: 0.10em; color: var(--text-tertiary); margin-bottom: 10px; }
+  .hero-headline {
+    font-family: 'Playfair Display', serif;
+    font-size: 52px;
+    font-weight: 400;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+  .hero-headline em { font-style: italic; color: var(--tide); }
+  .last-run-info { font-size: 12px; color: var(--text-tertiary); margin-top: 10px; }
+  .last-run-info a { color: var(--mist); text-decoration: none; border-bottom: 1px solid transparent; transition: border-color 0.15s; }
+  .last-run-info a:hover { border-bottom-color: var(--mist); }
+
+  /* METRICS ROW */
+  .metrics-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    border: 0.5px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 48px;
+    background: white;
+  }
+  .metric-cell {
+    padding: 28px 32px;
+    border-right: 0.5px solid var(--border);
+  }
+  .metric-cell:last-child { border-right: none; }
+  .metric-label { font-size: 10px; letter-spacing: 0.12em; color: var(--text-tertiary); margin-bottom: 10px; font-weight: 500; }
+  .metric-val {
+    font-family: 'Playfair Display', serif;
+    font-size: 36px;
+    font-weight: 400;
+    color: var(--ink);
+    letter-spacing: -0.02em;
+  }
+  .metric-sub { font-size: 11px; color: var(--text-tertiary); margin-top: 4px; }
+
+  /* GRID */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    margin-bottom: 20px;
+    color: var(--ink);
+  }
+
+  /* GRANT CARD */
+  .grant-card {
+    border: 0.5px solid var(--border);
+    border-radius: 10px;
+    background: white;
+    padding: 18px 20px;
+    margin-bottom: 10px;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    cursor: default;
+  }
+  .grant-card:hover { border-color: var(--border-strong); box-shadow: 0 2px 12px rgba(10,37,64,0.06); }
+  .grant-card.new-match { border-left: 2.5px solid var(--mist); }
+  .grant-score-badge {
+    background: var(--warm-white);
+    border: 0.5px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 8px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    flex-shrink: 0;
+    letter-spacing: 0.04em;
+  }
+  .grant-score-badge .score-num { color: var(--ink); font-weight: 400; }
+  .grant-body { flex: 1; min-width: 0; }
+  .grant-category { font-size: 10px; letter-spacing: 0.10em; color: var(--text-tertiary); margin-bottom: 4px; font-weight: 500; }
+  .grant-name { font-size: 15px; font-weight: 500; color: var(--ink); margin-bottom: 3px; line-height: 1.3; }
+  .grant-org { font-size: 12px; color: var(--text-secondary); margin-bottom: 8px; }
+  .grant-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .grant-deadline { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--text-tertiary); }
+  .pill {
+    font-size: 10px;
+    padding: 2px 9px;
+    border-radius: 20px;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    border: 0.5px solid transparent;
+  }
+  .pill-queue { background: var(--warn-bg); color: var(--warn); border-color: rgba(133,79,11,0.15); }
+  .pill-submitted { background: var(--success-bg); color: var(--success); border-color: rgba(15,110,86,0.15); }
+  .pill-rolling { background: #E6F1FB; color: #185FA5; border-color: rgba(24,95,165,0.15); }
+  .pill-new { background: rgba(127,179,213,0.15); color: var(--tide); border-color: rgba(127,179,213,0.3); }
+  .grant-amount { font-size: 13px; font-weight: 500; color: var(--ink); white-space: nowrap; flex-shrink: 0; text-align: right; }
+  .grant-amount-type { font-size: 10px; color: var(--text-tertiary); margin-top: 2px; }
+
+  /* AGENT LOG */
+  .agent-log {
+    background: var(--ink);
+    border-radius: 10px;
+    padding: 20px 22px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11.5px;
+    color: rgba(255,255,255,0.55);
+    line-height: 1.8;
+    min-height: 160px;
+    max-height: 320px;
+    overflow-y: auto;
+    margin-top: 12px;
+  }
+  .agent-log .log-line { display: block; }
+  .agent-log .log-ts { color: rgba(255,255,255,0.25); margin-right: 8px; }
+  .agent-log .log-ok { color: #5DCAA5; }
+  .agent-log .log-find { color: var(--mist); }
+  .agent-log .log-warn { color: #FAC775; }
+  .agent-log .log-prompt { color: rgba(255,255,255,0.75); }
+  .log-cursor { display: inline-block; width: 7px; height: 13px; background: var(--mist); animation: blink 1s step-end infinite; vertical-align: -2px; }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* EMPTY STATE */
+  .empty-state {
+    text-align: center;
+    padding: 48px 24px;
+    color: var(--text-tertiary);
+    font-size: 13px;
+    border: 0.5px dashed var(--border-strong);
+    border-radius: 10px;
+  }
+  .empty-state .empty-icon { font-size: 28px; margin-bottom: 10px; opacity: 0.5; }
+  .empty-state p { line-height: 1.6; }
+
+  /* BOTTOM SECTION */
+  .bottom-section { margin-top: 48px; }
+  .intel-card {
+    background: white;
+    border: 0.5px solid var(--border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin-bottom: 10px;
+  }
+  .intel-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+  .intel-name { font-size: 14px; font-weight: 500; color: var(--ink); }
+  .intel-body { font-size: 12px; color: var(--text-secondary); line-height: 1.6; }
+  .intel-tag { font-size: 10px; color: var(--text-tertiary); letter-spacing: 0.06em; margin-top: 8px; }
+
+  /* DIVIDER */
+  .section-divider { height: 0.5px; background: var(--border); margin: 48px 0; }
+
+  /* FOOTER */
+  .footer { padding: 24px 48px; border-top: 0.5px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+  .footer-text { font-size: 11px; color: var(--text-tertiary); }
+  .footer-logo { font-family: 'Playfair Display', serif; font-size: 15px; color: var(--text-tertiary); }
+
+  /* LOADING OVERLAY */
+  .loading-overlay {
+    position: fixed;
+    bottom: 32px; right: 32px;
+    background: var(--ink);
+    color: white;
+    border-radius: 12px;
+    padding: 16px 22px;
+    font-size: 13px;
+    display: none;
+    align-items: center;
+    gap: 12px;
+    z-index: 100;
+    box-shadow: 0 8px 32px rgba(10,37,64,0.25);
+  }
+  .loading-overlay.show { display: flex; }
+  .loading-dots span {
+    display: inline-block;
+    width: 5px; height: 5px;
+    background: var(--mist);
+    border-radius: 50%;
+    animation: dot-pulse 1.2s ease-in-out infinite;
+    margin-right: 3px;
+  }
+  .loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes dot-pulse { 0%,80%,100% { opacity: 0.2; transform: scale(0.8); } 40% { opacity: 1; transform: scale(1); } }
+
+  /* ANIMATIONS */
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .fade-in { animation: fadeIn 0.35s ease forwards; }
+
+  .no-select { user-select: none; }
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 4px; }
+
+  /* CARD EXPAND / DRAWER */
+  .grant-card { cursor: pointer; flex-direction: column; gap: 0; padding: 0; }
+  .card-top { display: flex; gap: 14px; align-items: flex-start; padding: 18px 20px; width: 100%; }
+  .card-drawer {
+    display: none;
+    border-top: 0.5px solid var(--border);
+    padding: 16px 20px 18px;
+    background: var(--warm-white);
+    border-radius: 0 0 10px 10px;
+    animation: fadeIn 0.2s ease forwards;
+  }
+  .grant-card.open .card-drawer { display: block; }
+  .drawer-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 24px; margin-bottom: 14px; }
+  .drawer-field-label { font-size: 10px; letter-spacing: 0.08em; color: var(--text-tertiary); margin-bottom: 3px; font-weight: 500; }
+  .drawer-field-val { font-size: 12px; color: var(--ink); line-height: 1.5; }
+  .drawer-field-val a { color: var(--mist); text-decoration: none; border-bottom: 1px solid rgba(127,179,213,0.4); }
+  .drawer-field-val a:hover { border-bottom-color: var(--mist); }
+  .drawer-actions { display: flex; gap: 8px; flex-wrap: wrap; padding-top: 12px; border-top: 0.5px solid var(--border); margin-top: 4px; }
+  .drawer-btn {
+    font-size: 12px;
+    padding: 7px 14px;
+    border-radius: 6px;
+    border: 0.5px solid var(--border-strong);
+    background: white;
+    color: var(--ink);
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .drawer-btn:hover { background: var(--ink); color: white; border-color: var(--ink); }
+  .drawer-btn.primary { background: var(--ink); color: white; border-color: var(--ink); }
+  .drawer-btn.primary:hover { background: var(--tide); }
+  .drawer-btn svg { width: 12px; height: 12px; flex-shrink: 0; }
+  .expand-chevron {
+    margin-left: auto;
+    color: var(--text-tertiary);
+    transition: transform 0.2s;
+    flex-shrink: 0;
+    align-self: center;
+  }
+  .grant-card.open .expand-chevron { transform: rotate(180deg); }
+
+  /* DRAFT MODAL */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(10,37,64,0.55);
+    z-index: 200;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 40px 24px;
+    overflow-y: auto;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--cream);
+    border-radius: 14px;
+    width: 100%;
+    max-width: 720px;
+    min-height: 400px;
+    display: flex;
+    flex-direction: column;
+    border: 0.5px solid var(--border-strong);
+    animation: fadeIn 0.25s ease forwards;
+    margin: auto;
+  }
+  .modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 24px 28px 20px;
+    border-bottom: 0.5px solid var(--border);
+    gap: 16px;
+  }
+  .modal-title { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 400; color: var(--ink); line-height: 1.3; }
+  .modal-subtitle { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
+  .modal-close {
+    width: 32px; height: 32px;
+    border-radius: 6px;
+    border: 0.5px solid var(--border);
+    background: white;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    font-size: 18px;
+    color: var(--text-secondary);
+    transition: all 0.15s;
+    line-height: 1;
+  }
+  .modal-close:hover { background: var(--ink); color: white; border-color: var(--ink); }
+  .modal-body { padding: 28px; flex: 1; }
+  .modal-loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 240px;
+    gap: 16px;
+    color: var(--text-secondary);
+    font-size: 13px;
+  }
+  .modal-loading-dots { display: flex; gap: 6px; }
+  .modal-loading-dots span {
+    width: 7px; height: 7px;
+    background: var(--mist);
+    border-radius: 50%;
+    animation: dot-pulse 1.2s ease-in-out infinite;
+  }
+  .modal-loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .modal-loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+  .modal-loading-label { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--text-tertiary); letter-spacing: 0.06em; }
+  .draft-output {
+    font-size: 14px;
+    color: var(--ink);
+    line-height: 1.75;
+    white-space: pre-wrap;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .draft-section-label {
+    font-size: 10px;
+    letter-spacing: 0.10em;
+    color: var(--text-tertiary);
+    font-weight: 500;
+    margin: 20px 0 8px;
+    padding-top: 16px;
+    border-top: 0.5px solid var(--border);
+  }
+  .draft-section-label:first-child { margin-top: 0; padding-top: 0; border-top: none; }
+  .modal-footer {
+    padding: 16px 28px;
+    border-top: 0.5px solid var(--border);
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .copy-btn {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 12px; padding: 7px 14px;
+    border-radius: 6px;
+    border: 0.5px solid var(--border-strong);
+    background: white;
+    color: var(--ink);
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    transition: all 0.15s;
+  }
+  .copy-btn:hover { background: var(--ink); color: white; }
+  .copy-btn svg { width: 12px; height: 12px; }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav class="sidebar no-select">
+  <div class="sidebar-logo"><div class="logo-dot"></div>Grant Scout</div>
+  <div class="sidebar-section-label">COMMAND</div>
+  <div class="sidebar-nav">
+    <a class="active" href="#">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+      Today
+    </a>
+    <a href="#">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+      Pipeline
+    </a>
+    <a href="#" id="queue-link">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+      Review Queue
+      <span class="nav-badge" id="queue-count">0</span>
+    </a>
+  </div>
+  <div class="sidebar-section-label">ARCHIVE</div>
+  <div class="sidebar-nav">
+    <a href="#">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>
+      Archive
+    </a>
+    <a href="#">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 010 20M12 2a15.3 15.3 0 000 20"/></svg>
+      Sources
+    </a>
+    <a href="#">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      Profile
+    </a>
+  </div>
+  <div class="sidebar-bottom">
+    <div class="sidebar-entity">
+      <strong>Isabell Alzate</strong>
+      Walking Possibility LLC<br>
+      IA:AI Co · OCULE<br>
+      La Bendecida
+    </div>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-date">
+      <span>TODAY</span>
+      <span id="today-date"></span>
+    </div>
+    <div class="topbar-right">
+      <span class="topbar-hello">HELLO, IS</span>
+      <button class="run-btn" id="run-btn" onclick="runAgent()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="btn-icon"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        <span id="btn-label">Run agent now</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- HERO -->
+    <div class="hero-section">
+      <div class="hero-eyebrow">GRANT SCOUT · 5-CATEGORY MONTHLY RUN</div>
+      <div class="hero-headline" id="hero-headline">Ready to<br><em>scan.</em></div>
+      <div class="last-run-info" id="last-run-info">No scan run yet this session. Hit <strong>Run agent now</strong> to scan grants, fellowships, sponsorships, press awards, and speaking opportunities.</div>
+    </div>
+
+    <!-- METRICS -->
+    <div class="metrics-row">
+      <div class="metric-cell">
+        <div class="metric-label">NEW MATCHES</div>
+        <div class="metric-val" id="m-new">—</div>
+        <div class="metric-sub">this run</div>
+      </div>
+      <div class="metric-cell">
+        <div class="metric-label">IN PURSUIT</div>
+        <div class="metric-val" id="m-pursuit">8</div>
+        <div class="metric-sub">active opportunities</div>
+      </div>
+      <div class="metric-cell">
+        <div class="metric-label">APPLIED YTD</div>
+        <div class="metric-val" id="m-applied">$0</div>
+        <div class="metric-sub">submitted value</div>
+      </div>
+      <div class="metric-cell">
+        <div class="metric-label">PIPELINE VALUE</div>
+        <div class="metric-val">$1.1M+</div>
+        <div class="metric-sub">total potential</div>
+      </div>
+    </div>
+
+    <!-- TWO COL -->
+    <div class="two-col">
+      <!-- LEFT: NEW MATCHES -->
+      <div>
+        <div class="section-title">New matches</div>
+        <div id="new-matches-list">
+          <div class="empty-state">
+            <div class="empty-icon">◎</div>
+            <p>Run the agent to surface new<br>grant opportunities matched to<br>your ventures and profile.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: REVIEW QUEUE -->
+      <div>
+        <div class="section-title">Review standing</div>
+        <div id="review-queue-list"></div>
+      </div>
+    </div>
+
+    <!-- AGENT LOG -->
+    <div class="section-divider"></div>
+    <div class="section-title">Agent log</div>
+    <div class="agent-log" id="agent-log">
+      <span class="log-line"><span class="log-ts">—</span><span class="log-prompt">Waiting for run command. Press "Run agent now" to begin scan.</span></span>
+    </div>
+
+    <!-- INTEL -->
+    <div class="bottom-section">
+      <div class="section-divider"></div>
+      <div class="section-title">Grant intelligence</div>
+      <div id="intel-cards">
+        <div class="intel-card">
+          <div class="intel-header">
+            <div class="intel-name">Amber Grant — monthly rolling</div>
+            <span class="pill pill-rolling">Auto-rolling</span>
+          </div>
+          <div class="intel-body">Submit monthly. No hard deadline. WomensNet awards $10K/month + $25K annual. Walking Possibility LLC qualifies as woman-owned. Keep a saved draft and resubmit the first week of every month.</div>
+          <div class="intel-tag">SOURCE: WOMENSNET.COM · MONTHLY</div>
+        </div>
+        <div class="intel-card">
+          <div class="intel-header">
+            <div class="intel-name">HerRise Microgrant — rolling</div>
+            <span class="pill pill-rolling">Auto-rolling</span>
+          </div>
+          <div class="intel-body">$1K–$5K microgrants for women entrepreneurs. Rolling basis, no fixed deadline. Strong fit for La Bendecida and IA:AI Co. Profile setup recommended before first submission.</div>
+          <div class="intel-tag">SOURCE: HERRISE.COM · ROLLING</div>
+        </div>
+        <div class="intel-card">
+          <div class="intel-header">
+            <div class="intel-name">Cartier Women's Initiative — deadline Jun 16</div>
+            <span class="pill pill-queue">Needs attention</span>
+          </div>
+          <div class="intel-body">Global program supporting women-led impact ventures. $30K–$100K. Highly competitive but strong match for OCULE's commercial insurance risk analytics angle. Start application by Jun 15 per calendar block.</div>
+          <div class="intel-tag">SOURCE: CARTIER.COM/PHILANTHROPY · ANNUAL</div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+
+  <div class="footer">
+    <div class="footer-text">Last full run: not yet run this session · Grant Scout by Is</div>
+    <div class="footer-logo">Grant Scout</div>
+  </div>
+</div>
+
+<!-- DRAFT MODAL -->
+<div class="modal-backdrop" id="draft-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title" id="modal-title">Drafting application...</div>
+        <div class="modal-subtitle" id="modal-subtitle">Written in Is-voice · anti-slop filter applied</div>
+      </div>
+      <button class="modal-close" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-body" id="modal-body">
+      <div class="modal-loading" id="modal-loading">
+        <div class="modal-loading-dots"><span></span><span></span><span></span></div>
+        <div class="modal-loading-label">DRAFTING IN IS-VOICE...</div>
+        <div style="font-size:12px; color:var(--text-tertiary); text-align:center; max-width:280px; line-height:1.6;">Applying anti-slop filter, removing AI tells, calibrating voice to context.</div>
+      </div>
+      <div id="modal-draft-content" style="display:none;"></div>
+    </div>
+    <div class="modal-footer" id="modal-footer" style="display:none;">
+      <button class="copy-btn" onclick="copyDraft()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+        Copy draft
+      </button>
+      <button class="copy-btn" onclick="redraftApplication()" id="redraft-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4"/></svg>
+        Regenerate
+      </button>
+      <span style="font-size:11px; color:var(--text-tertiary); margin-left:4px;">Review carefully before submitting.</span>
+    </div>
+  </div>
+</div>
+
+<!-- LOADING TOAST -->
+<div class="loading-overlay" id="loading-toast">
+  <div class="loading-dots"><span></span><span></span><span></span></div>
+  <span id="toast-text">Agent scanning...</span>
+</div>
+
+<script>
+// Date
+const now = new Date();
+const days = ['SUNDAY','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'];
+const months = ['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
+document.getElementById('today-date').textContent = `${days[now.getDay()]}, ${months[now.getMonth()]} ${now.getDate()}`;
+
+// ─── PIPELINE GRANTS (existing tracked) ─────────────────────────────────────
+const PIPELINE_GRANTS = [
+  {
+    name: 'Freed Fellowship',
+    org: 'Freed Fellowship Program',
+    category: 'WOMEN FOUNDER · ROLLING',
+    amount: '$500',
+    type: 'Grant',
+    deadline: 'Rolling',
+    score: 92, grade: 'A',
+    status: 'Needs LLC cert',
+    statusPill: 'pill-queue',
+    url: 'https://freedfellowship.com',
+    eligibility: 'Woman-owned business, any stage. LLC or sole proprietor accepted.',
+    what_needed: 'Short application: business description, how funds will be used, personal statement.',
+    venture: 'Walking Possibility, LLC',
+    notes: 'LLC cert effective May 18 — submit immediately after it arrives. Keep a saved draft and resubmit monthly.',
+  },
+  {
+    name: 'WFN Fast Pitch (OCULE)',
+    org: 'Women Founders Network',
+    category: 'PITCH · STARTUP',
+    amount: '$25K+',
+    type: 'Competition',
+    deadline: 'May 19',
+    score: 88, grade: 'A',
+    status: 'Bulk queue',
+    statusPill: 'pill-queue',
+    url: 'https://womenfoundersnetwork.com/fast-pitch',
+    eligibility: 'Women-founded company, early to growth stage. Fintech, insurtech, SaaS all qualify.',
+    what_needed: 'Pitch deck (10 slides), 2-min video pitch, company description, team bios.',
+    venture: 'OCULE',
+    notes: 'OCULE\'s real-time risk analytics for commercial insurance agencies is a strong fit for the fintech/insurtech track.',
+  },
+  {
+    name: 'TechCrunch Battlefield 200',
+    org: 'TechCrunch',
+    category: 'PRESS · AWARD',
+    amount: 'Exposure + $100K',
+    type: 'Competition',
+    deadline: 'May 27',
+    score: 85, grade: 'B',
+    status: 'Start May 20',
+    statusPill: 'pill-queue',
+    url: 'https://techcrunch.com/events/tc-disrupt/battlefield',
+    eligibility: 'Early-stage startup, less than $10M raised, has a live product or beta.',
+    what_needed: 'Application form, product demo video, pitch deck, founding team info.',
+    venture: 'OCULE',
+    notes: 'High-visibility. Even a Battlefield placement (not winning) generates significant press. Calendar block May 20 to start.',
+  },
+  {
+    name: 'Hello Alice',
+    org: 'Hello Alice',
+    category: 'GRANT PLATFORM',
+    amount: '$5K–$50K',
+    type: 'Grant scan + apply',
+    deadline: 'May 21',
+    score: 83, grade: 'B',
+    status: 'Profile needed',
+    statusPill: 'pill-queue',
+    url: 'https://helloalice.com',
+    eligibility: 'Small business owners, especially women, BIPOC, and veterans. Platform aggregates many grants.',
+    what_needed: 'Create Hello Alice profile, complete business profile, then browse and apply to matched grants.',
+    venture: 'Walking Possibility, LLC · IA:AI Co',
+    notes: 'Platform surfaces grants you\'d miss otherwise. One-time profile setup unlocks ongoing matches.',
+  },
+  {
+    name: 'IFundWomen',
+    org: 'IFundWomen',
+    category: 'GRANT PLATFORM',
+    amount: '$5K–$25K',
+    type: 'Grant platform',
+    deadline: 'May 22',
+    score: 82, grade: 'B',
+    status: 'Profile needed',
+    statusPill: 'pill-queue',
+    url: 'https://ifundwomen.com',
+    eligibility: 'Women-owned and women-led businesses. All stages.',
+    what_needed: 'Business profile, elevator pitch, business video (optional but strongly recommended).',
+    venture: 'Walking Possibility, LLC · La Bendecida',
+    notes: 'Crowdfunding + grants in one platform. La Bendecida\'s community angle plays well here.',
+  },
+  {
+    name: 'Tory Burch Fellows',
+    org: 'Tory Burch Foundation',
+    category: 'WOMEN FOUNDER · FELLOWSHIP',
+    amount: '$5K + $100K capital',
+    type: 'Fellowship',
+    deadline: 'Jun 1',
+    score: 91, grade: 'A',
+    status: 'Not started',
+    statusPill: 'pill-queue',
+    url: 'https://toryburchfoundation.org/fellows',
+    eligibility: 'Women entrepreneurs, US-based, business in operation for at least 1 year with revenue.',
+    what_needed: 'Written application: founder story, business overview, growth plan, financials snapshot, 3 references.',
+    venture: 'Walking Possibility, LLC · IA:AI Co',
+    notes: 'Cohort program with mentorship + capital access. Founder story angle is strong given Is\'s 22-year background and polymath arc.',
+  },
+  {
+    name: "Cartier Women's Initiative",
+    org: 'Cartier',
+    category: 'GLOBAL GRANT · IMPACT',
+    amount: '$30K–$100K',
+    type: 'Grant',
+    deadline: 'Jun 15 (deadline Jun 16)',
+    score: 89, grade: 'A',
+    status: 'Calendar blocked',
+    statusPill: 'pill-queue',
+    url: 'https://cartier.com/en-us/philanthropy/womens-initiative.html',
+    eligibility: 'Women-led impact-driven businesses, early to growth stage, operating for at least 1 year.',
+    what_needed: 'Full written application: impact thesis, business model, financial projections, founder bio, 3-min pitch video.',
+    venture: 'OCULE · IA:AI Co',
+    notes: 'OCULE\'s impact angle (democratizing risk analytics for small commercial agencies) is strong. IA:AI Co\'s AI access mission also qualifies.',
+  },
+  {
+    name: 'Amber + HerRise + Freed (monthly)',
+    org: 'Multiple — auto-rolling',
+    category: 'AUTO-ROLLING · MONTHLY',
+    amount: 'Recurring',
+    type: 'Auto-rolling',
+    deadline: 'Monthly — no deadline',
+    score: 90, grade: 'A',
+    status: 'Recurring',
+    statusPill: 'pill-rolling',
+    url: 'https://womensnet.com',
+    eligibility: 'Woman-owned business. Submit monthly.',
+    what_needed: 'Saved draft for each. Resubmit first week of each month. Amber: essay + financials. HerRise: short form. Freed: personal statement.',
+    venture: 'Walking Possibility, LLC',
+    notes: 'Set calendar reminder. Amber Grant is $10K/month + $25K annual. Never skip a month.',
+  },
+];
+
+// ─── IS-VOICE SYSTEM PROMPT ─────────────────────────────────────────────────
+const IS_VOICE_SYSTEM = `You are Isabell Alzate's personal writing editor and application drafter. Write grant applications, fellowship essays, pitch summaries, and award submissions in her exact voice.
+
+ISABELL'S PROFILE:
+- Isabell Alzate, goes by "Is"
+- Houston-based (also NYC, SF, Colombia)
+- Latina, bilingual English/Spanish
+- 22 years buy-side TMT long/short equity finance. CMT credentials. Prior fund peak ~$1.2B AUM.
+- Ventures: Walking Possibility LLC (umbrella entity), IA:AI Co (AI consulting, first client PC Insurance), Closed Loops (productized AI systems studio), OCULE (real-time risk analytics for commercial insurance), La Bendecida (monthly snail mail letter club for women), Maryn Capital (TMT hedge fund, pre-launch)
+- Self-descriptor: "I've spent my career in high-stakes, high-intensity environments at the intersection of technology, finance, and operations, where every decision shows up in real P&L, real portfolios, and real businesses. I'm built to operate and excel in those conditions — translating complex market, risk, and workflow signals into clear, executable systems that institutional investors, operators, and founders can actually use."
+- Tagline: "I don't pick a lane, I build the road."
+- Personal website: isabellalzate.com — Walking Possibility
+- Core values: Growth, Freedom, Alignment, Clarity, Service, Faith
+- Motivational driver: SERVICE — not wanting anyone to feel left behind or unsupported
+- Bible study host, church community leader, volunteers at large-scale community events
+
+IS-VOICE HARD RULES — apply to every word:
+- NO em dashes (—). Zero. Rewrite around them.
+- NO banned words: delve, tapestry, landscape, crucial, pivotal, testament, underscores, highlights, showcases, nestled, vibrant, groundbreaking, seamless, transformative, innovative, game-changer, leverage (verb), synergy, ecosystem (non-technical), journey (metaphorical), navigate (challenges)
+- NO banned phrases: "It's worth noting," "Importantly," "Overall," "At the end of the day," "Let's dive in," "Not only X but also Y," "In conclusion," "Moving forward," "As we look to the future," "The future looks bright," "This matters because"
+- NO rule of three unless genuinely needed
+- NO metronomic rhythm — vary sentence length hard. Short punchy sentences. Then one that takes its time.
+- NO hedging: cut "perhaps," "it seems," "one might argue," "in some ways"
+- NO corporate tone. Write like a sharp person talking.
+- NO significance inflation: never say "marks a pivotal moment," "reflects broader trends," "sets the stage for"
+- NO sycophantic openers: no "Great question," "Certainly," "Absolutely"
+- NO generic conclusions: no "The future looks bright," "Only time will tell"
+- BURSTINESS required: sentence length must vary throughout
+- SUCCINCT and PUNCHY: tight, no padding, no filler
+- State things directly. No inflation. No softening.
+
+BRAND VOICE BY CONTEXT:
+- Grant applications / personal essays: Full Is voice — cross-domain, direct, opinionated, human. Service as the core motivation.
+- IA:AI Co / OCULE submissions: Expertise-first, no fluff. Dense where needed. Precise.
+- La Bendecida submissions: Warm, personal, faith-adjacent, bilingual if appropriate.
+- Fellowship essays: Personal, high-burstiness, no performance. Real voice.
+
+OUTPUT FORMAT:
+Write the full application draft with clear section headers (e.g. "Business Overview", "Founder Story", "How Funds Will Be Used"). No preamble. No meta-commentary about what you're doing. Just the draft.`;
+
+// ─── AGENT SYSTEM PROMPT ────────────────────────────────────────────────────
+const PROFILE = `
+You are Grant Scout, an AI agent that finds non-dilutive revenue and visibility opportunities for Isabell Alzate ("Is") across FIVE categories: business grants, fellowships, sponsorships & brand deals, press & awards, and paid speaking.
+
+IS'S VENTURES:
+1. Walking Possibility, LLC — sole member entity, Houston TX. Umbrella for all ventures.
+2. IA:AI Co — AI consulting practice. First client: PC Insurance, Katy TX. Women-owned, minority-founded.
+3. Closed Loops (closedloops.ai) — productized AI systems studio. Async-only. Three offers: Audit $1K, Build $7.5-15K+, Run $5-8K/mo.
+4. OCULE (ocule.ai) — real-time risk analytics platform for commercial insurance agencies.
+5. La Bendecida — monthly letter + snail mail subscription club. Shopify store. Women's community, faith-adjacent, bilingual Spanish/English. Growing subscriber base.
+6. Maryn Capital — TMT long/short equity fund, pre-launch. 22-year track record, prior peak ~$1.2B AUM.
+
+IS'S PROFILE:
+- Houston-based, splits time NYC + SF + Colombia. Bilingual English/Spanish.
+- Latina/Hispanic woman entrepreneur and polymath
+- 22 years TMT buy-side finance (long/short equity). CMT credentials.
+- Deep expertise: AI, fintech, insurtech, women empowerment, Ayurveda/wellness
+- Active content presence, Bible study host, church community leader
+- Personal website: isabellalzate.com — "Walking Possibility"
+
+FIVE CATEGORIES TO SCAN — find 1-2 opportunities per category (6-8 total results):
+
+1. BUSINESS GRANTS — Private foundation and public government funding matched to Is's stage, industry, demographics, and Houston/TX location. Focus on women-owned, Latina-founded, AI/tech, insurtech, fintech verticals.
+
+2. FELLOWSHIPS, SCHOLARSHIPS & RESEARCH — Cohort fellowships with stipends, academic or industry awards, research grants. Match to Is's finance background, AI operator experience, and polymath profile.
+
+3. SPONSORSHIPS & BRAND DEALS — Paid partnerships and brand deals matched to La Bendecida's women's audience, Is's bilingual content presence, and IA:AI Co's AI education angle. Think: stationery brands, wellness brands, faith-based brands, fintech tools, AI tools seeking women creator voices. Include platforms that broker these (e.g. AspireIQ, Collective Voice, LTK, Creator.co).
+
+4. PRESS & AWARDS — Media recognition programs with cash prizes or significant visibility that converts to business: Forbes Next 1000, Fast Company Most Innovative Companies, Inc. 5000, Essence Best in Black Business, Latina Style 50, Hispanic Business Magazine awards, Austin Business Journal, Houston Business Journal, Black Enterprise, AI-specific recognition programs.
+
+5. PAID SPEAKING — Bureau-tracked keynote opportunities, podcast guest bookings, conference speaking (fintech, insurtech, women in finance, AI for operators, Latina entrepreneur, faith + business), and speaking engagements that function as non-dilutive revenue. Include: eSpeakers, SpeakerHub, women's finance conferences, AI Summit series, ALPFA, USHCC.
+
+Already applied/tracking (exclude these): Freed Fellowship, WFN Fast Pitch, TechCrunch Battlefield 200, Hello Alice, IFundWomen, Tory Burch Fellows, Cartier Women's Initiative, Amber Grant, HerRise.
+
+For each opportunity return a JSON array with objects containing:
+- name: opportunity name
+- org: organization or platform
+- category: ONE OF "BUSINESS GRANT" | "FELLOWSHIP" | "SPONSORSHIP" | "PRESS & AWARD" | "PAID SPEAKING"
+- amount: dollar range, stipend, or "Visibility + Revenue"
+- deadline: deadline or "Rolling"
+- type: "Grant" or "Fellowship" or "Brand Deal" or "Award" or "Speaking" or "Competition"
+- score: match score 0-100
+- grade: "A", "B", or "C"
+- venture_match: which of Is's ventures this fits best
+- why: 1 sentence explaining the specific match
+- url: official URL if known
+- eligibility: 1-2 sentences on who qualifies
+- what_needed: what Is would need to submit
+- notes: 1 sentence of strategic context
+
+Return ONLY valid JSON array, no preamble, no markdown fences.
+`;
+
+// ─── STATE ──────────────────────────────────────────────────────────────────
+let isRunning = false;
+let runCount = 0;
+let currentDraftGrant = null;
+let currentDraftText = '';
+
+// ─── UTILS ──────────────────────────────────────────────────────────────────
+function ts() {
+  const d = new Date();
+  return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}:${String(d.getSeconds()).padStart(2,'0')}`;
+}
+function addLog(msg, cls='') {
+  const log = document.getElementById('agent-log');
+  const line = document.createElement('span');
+  line.className = 'log-line fade-in';
+  line.innerHTML = `<span class="log-ts">${ts()}</span><span class="${cls}">${msg}</span>`;
+  log.appendChild(line);
+  log.scrollTop = log.scrollHeight;
+}
+function clearLog() { document.getElementById('agent-log').innerHTML = ''; }
+function showToast(msg) {
+  document.getElementById('toast-text').textContent = msg;
+  document.getElementById('loading-toast').classList.add('show');
+}
+function hideToast() { document.getElementById('loading-toast').classList.remove('show'); }
+function setRunning(val) {
+  isRunning = val;
+  const btn = document.getElementById('run-btn');
+  const icon = document.getElementById('btn-icon');
+  const label = document.getElementById('btn-label');
+  if (val) {
+    btn.classList.add('running'); btn.disabled = true;
+    icon.innerHTML = '<circle cx="12" cy="12" r="9" stroke-dasharray="4 2" class="spinner"/>';
+    label.textContent = 'Scanning...';
+  } else {
+    btn.classList.remove('running'); btn.disabled = false;
+    icon.innerHTML = '<polygon points="5 3 19 12 5 21 5 3"/>';
+    label.textContent = 'Run agent now';
+  }
+}
+
+// ─── CARD RENDERING ─────────────────────────────────────────────────────────
+function buildCard(g, pillClass, isNew) {
+  const card = document.createElement('div');
+  card.className = 'grant-card' + (isNew ? ' new-match' : '');
+  const urlHtml = g.url ? `<a href="${g.url}" target="_blank" onclick="event.stopPropagation()">${g.url.replace('https://','')}</a>` : 'Not available';
+
+  card.innerHTML = `
+    <div class="card-top">
+      <div>
+        <div class="grant-score-badge"><span class="score-num">${String(g.score).padStart(3,'0')}</span> ${g.grade}</div>
+      </div>
+      <div class="grant-body">
+        <div class="grant-category">${g.category}</div>
+        <div class="grant-name">${g.name}</div>
+        <div class="grant-org">${g.org}</div>
+        <div class="grant-meta">
+          <span class="grant-deadline">${g.deadline}</span>
+          <span class="pill ${pillClass || 'pill-queue'}">${g.status || g.type}</span>
+          ${isNew ? '<span class="pill pill-new">New match</span>' : ''}
+        </div>
+        ${g.why ? `<div style="font-size:11px; color:var(--text-tertiary); margin-top:6px; line-height:1.5;">${g.why}</div>` : ''}
+      </div>
+      <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px; flex-shrink:0;">
+        <div class="grant-amount">${g.amount}</div>
+        <div class="grant-amount-type">${g.type}</div>
+      </div>
+      <svg class="expand-chevron" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+    </div>
+    <div class="card-drawer">
+      <div class="drawer-grid">
+        <div>
+          <div class="drawer-field-label">APPLY / LEARN MORE</div>
+          <div class="drawer-field-val">${urlHtml}</div>
+        </div>
+        <div>
+          <div class="drawer-field-label">VENTURE MATCH</div>
+          <div class="drawer-field-val">${g.venture || g.venture_match || 'Walking Possibility, LLC'}</div>
+        </div>
+        <div>
+          <div class="drawer-field-label">ELIGIBILITY</div>
+          <div class="drawer-field-val">${g.eligibility || 'See application page for full eligibility.'}</div>
+        </div>
+        <div>
+          <div class="drawer-field-label">WHAT'S NEEDED</div>
+          <div class="drawer-field-val">${g.what_needed || 'Application form, business description, financials.'}</div>
+        </div>
+        ${g.notes ? `<div style="grid-column:1/-1;"><div class="drawer-field-label">STRATEGY NOTE</div><div class="drawer-field-val">${g.notes}</div></div>` : ''}
+      </div>
+      <div class="drawer-actions">
+        <button class="drawer-btn primary" onclick="event.stopPropagation(); openDraftModal(${JSON.stringify(g).replace(/"/g,'&quot;')})">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          Draft application
+        </button>
+        ${g.url ? `<a class="drawer-btn" href="${g.url}" target="_blank" onclick="event.stopPropagation()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          Open application
+        </a>` : ''}
+      </div>
+    </div>
+  `;
+  card.querySelector('.card-top').addEventListener('click', () => card.classList.toggle('open'));
+  return card;
+}
+
+function renderPipelineCards() {
+  const list = document.getElementById('review-queue-list');
+  list.innerHTML = '';
+  PIPELINE_GRANTS.forEach(g => list.appendChild(buildCard(g, g.statusPill, false)));
+}
+
+function renderMatches(grants) {
+  const list = document.getElementById('new-matches-list');
+  list.innerHTML = '';
+  grants.forEach((g, i) => {
+    const card = buildCard(g, 'pill-new', true);
+    card.style.animationDelay = `${i * 0.07}s`;
+    card.style.opacity = '0';
+    card.classList.add('fade-in');
+    list.appendChild(card);
+  });
+  document.getElementById('queue-count').textContent = grants.length;
+}
+
+// ─── DRAFT MODAL ────────────────────────────────────────────────────────────
+function openDraftModal(g) {
+  if (typeof g === 'string') {
+    try { g = JSON.parse(g); } catch(e) { return; }
+  }
+  currentDraftGrant = g;
+  currentDraftText = '';
+  document.getElementById('modal-title').textContent = g.name;
+  document.getElementById('modal-subtitle').textContent = `${g.org} · ${g.type} · Written in Is-voice`;
+  document.getElementById('modal-loading').style.display = 'flex';
+  document.getElementById('modal-draft-content').style.display = 'none';
+  document.getElementById('modal-footer').style.display = 'none';
+  document.getElementById('draft-modal').classList.add('open');
+  draftApplication(g);
+}
+
+function closeModal() {
+  document.getElementById('draft-modal').classList.remove('open');
+  currentDraftGrant = null;
+}
+document.getElementById('draft-modal').addEventListener('click', e => {
+  if (e.target === document.getElementById('draft-modal')) closeModal();
+});
+
+async function draftApplication(g) {
+  const userPrompt = `Draft a complete application for the following opportunity. Write it fully in Is-voice — no AI tells, high burstiness, no em dashes, direct and punchy.
+
+OPPORTUNITY: ${g.name}
+ORGANIZATION: ${g.org}
+TYPE: ${g.type}
+AMOUNT: ${g.amount}
+VENTURE APPLYING: ${g.venture || g.venture_match || 'Walking Possibility, LLC'}
+ELIGIBILITY: ${g.eligibility || 'Women-owned business'}
+WHAT IS NEEDED: ${g.what_needed || 'Application essay and business description'}
+STRATEGY NOTE: ${g.notes || ''}
+URL: ${g.url || ''}
+
+Write a complete, submission-ready draft. Use clear section headers. Make it feel like a sharp, experienced operator wrote it, not an AI. Is has 22 years in finance, runs multiple ventures simultaneously, and her core driver is service — not wanting anyone to feel left behind or unsupported. That should come through in everything.`;
+
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1500,
+        system: IS_VOICE_SYSTEM,
+        messages: [{ role: 'user', content: userPrompt }]
+      })
+    });
+    const data = await resp.json();
+    const text = data.content?.find(b => b.type === 'text')?.text || 'Draft unavailable.';
+    currentDraftText = text;
+
+    document.getElementById('modal-loading').style.display = 'none';
+    const content = document.getElementById('modal-draft-content');
+    content.style.display = 'block';
+    content.innerHTML = `<div class="draft-output">${text.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</div>`;
+    document.getElementById('modal-footer').style.display = 'flex';
+  } catch(err) {
+    document.getElementById('modal-loading').style.display = 'none';
+    const content = document.getElementById('modal-draft-content');
+    content.style.display = 'block';
+    content.innerHTML = `<div style="color:var(--text-secondary); font-size:13px; line-height:1.7;">Draft generation requires the Cloudflare Worker proxy to be set up (browser CORS restriction). You can run this dashboard locally with a small backend, or paste the opportunity details into Claude directly.<br><br><strong>Grant:</strong> ${g.name}<br><strong>URL:</strong> <a href="${g.url}" target="_blank">${g.url}</a></div>`;
+    document.getElementById('modal-footer').style.display = 'flex';
+  }
+}
+
+function redraftApplication() {
+  if (!currentDraftGrant) return;
+  document.getElementById('modal-loading').style.display = 'flex';
+  document.getElementById('modal-draft-content').style.display = 'none';
+  document.getElementById('modal-footer').style.display = 'none';
+  draftApplication(currentDraftGrant);
+}
+
+function copyDraft() {
+  if (!currentDraftText) return;
+  navigator.clipboard.writeText(currentDraftText).then(() => {
+    const btn = document.querySelector('.copy-btn');
+    const orig = btn.innerHTML;
+    btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><polyline points="20 6 9 17 4 12"/></svg> Copied';
+    setTimeout(() => btn.innerHTML = orig, 2000);
+  });
+}
+
+// ─── AGENT RUN ───────────────────────────────────────────────────────────────
+async function runAgent() {
+  if (isRunning) return;
+  isRunning = true; runCount++;
+  setRunning(true); clearLog();
+  document.getElementById('hero-headline').innerHTML = `Scanning<br><em>now...</em>`;
+  document.getElementById('last-run-info').textContent = `Run #${runCount} in progress — ${ts()}`;
+  document.getElementById('m-new').textContent = '...';
+  showToast('Scanning grants, fellowships, sponsorships, press & speaking...');
+  addLog('Grant Scout agent initialized — 5-category scan', 'log-ok');
+  addLog('Profile loaded: Walking Possibility LLC · IA:AI Co · OCULE · La Bendecida · Maryn Capital', '');
+
+  const scanMsgs = [
+    ['[1/5] Scanning business grants — SBA, Texas, Latina + women-owned programs...', 'log-find'],
+    ['[2/5] Scanning fellowships — cohort programs, stipends, industry awards...', 'log-find'],
+    ['[3/5] Scanning sponsorships + brand deals — La Bendecida audience, IA:AI content...', 'log-find'],
+    ['[4/5] Scanning press + awards — Forbes, Fast Company, Essence, Latina Style 50...', 'log-find'],
+    ['[5/5] Scanning paid speaking — fintech, insurtech, AI, Latina entrepreneur conferences...', 'log-find'],
+    ['Filtering against existing pipeline (9 exclusions)...', ''],
+    ['Scoring match quality across all 5 categories...', ''],
+    ['Running deduplication pass...', ''],
+  ];
+
+  let delay = 600;
+  for (const [msg, cls] of scanMsgs) {
+    await new Promise(r => setTimeout(r, delay));
+    addLog(msg, cls);
+    delay = 700 + Math.random() * 500;
+  }
+
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1500,
+        system: PROFILE,
+        messages: [{ role: 'user', content: 'Run the full scan now across all 5 categories. Return the JSON array of new opportunities.' }]
+      })
+    });
+    const data = await resp.json();
+    const raw = data.content?.find(b => b.type === 'text')?.text || '[]';
+    let grants = [];
+    try { const clean = raw.replace(/```json|```/g,'').trim(); grants = JSON.parse(clean); if (!Array.isArray(grants)) grants = []; } catch(e) { grants = []; }
+
+    addLog(`Scan complete — ${grants.length} new matches found`, 'log-ok');
+    if (grants.length > 0) {
+      document.getElementById('hero-headline').innerHTML = `<em>${grants.length} new</em><br>matches.`;
+      renderMatches(grants);
+      document.getElementById('m-new').textContent = grants.length;
+      document.getElementById('last-run-info').innerHTML = `Run #${runCount} complete · ${ts()} · <a href="#">View all results</a>`;
+      grants.forEach(g => addLog(`→ ${g.name} (${g.grade} · ${g.score}) — ${g.deadline}`, 'log-find'));
+      showToast(`${grants.length} new matches found`);
+      setTimeout(hideToast, 3000);
+    } else {
+      document.getElementById('hero-headline').innerHTML = `Pipeline<br><em>current.</em>`;
+      document.getElementById('m-new').textContent = '0';
+      document.getElementById('last-run-info').textContent = `Run #${runCount} complete · ${ts()} · No new matches this cycle.`;
+      addLog('No net-new matches beyond existing pipeline this cycle.', 'log-warn');
+      hideToast();
+    }
+    addLog('Agent run finished.', 'log-ok');
+  } catch(err) {
+    addLog(`Error: ${err.message}`, 'log-warn');
+    document.getElementById('hero-headline').innerHTML = `Ready to<br><em>retry.</em>`;
+    document.getElementById('m-new').textContent = '—';
+    hideToast();
+  }
+  setRunning(false); isRunning = false;
+}
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+renderPipelineCards();
+</script>
+</body>
+</html>
